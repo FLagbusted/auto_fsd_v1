@@ -1,0 +1,17 @@
+defaults:
+  - pdm_closed_planner
+  - _self_
+pdm_closed_planner:
+  _target_: layer.LayeredPDM
+  fault: 0
+  rate: 0.01
+  length: 3
+  noise: 0.3
+  seed: 0
+  mem: 0
+  guard: 0
+  ease: 0.0
+  early: 0
+  force: 0
+  gap: 5
+  peak: 0.7

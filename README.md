@@ -1,111 +1,70 @@
-# AutoE2E - End-to-End AI for Self Driving
+# auto_fsd v1
 
-<p align="center">
-    <picture>
-        <source media="(prefers-color-scheme: dark)">
-        <img src="./Media/auto_e2e_logo.jpg" alt="VisionPilot" width="100%">
-    </picture>
-</p>
+A planner for self-driving that works on perception boxes. It gets the tracked objects, the HD map lanes, the route and the traffic lights, and decides where to drive and how fast. No cameras.
 
-<div align="center">
+![Our car waits at a turn while people cross](media/turn_waits_for_people.gif)
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Discord](https://img.shields.io/discord/953808765935816715?label=Autoware%20Discord)](https://discord.com/invite/Q94UsPvReQ)
-![GitHub commit activity](https://img.shields.io/github/commit-activity/m/autowarefoundation/auto_e2e)
-![GitHub Repo stars](https://img.shields.io/github/stars/autowarefoundation/auto_e2e)
+Black is our car, green is its plan. Red is the person who ruled out going faster.
 
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/company/the-autoware-foundation)
-[![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@autowarefoundation)
-[![Website](https://img.shields.io/badge/website-000000?style=for-the-badge&logo=About.me&logoColor=white)](https://autoware.org/)
-</div>
+## How it works
 
-<div align="center">
+1. A small network (4.5 M parameters, three trainings used together) predicts where the others may go and which lane we should take.
+2. The planner builds a few paths with five speeds each and simulates every one for 4 s.
+3. It picks one in a fixed order: people first, then other objects, then the road, then progress and comfort.
+4. A separate brake for people stays on top of everything.
 
-⭐ Star us on GitHub — your support motivates us a lot!
+The path and simulation part is built on [PDM-Closed](https://github.com/autonomousvision/tuplan_garage).
 
-</div>
+## Results
 
-## DataModelConsole dashboard
+nuPlan closed loop, 3,409 scenes from Boston, Singapore and Las Vegas. The version was frozen before these scenes were used. Each scene runs twice: with recorded traffic and with traffic that reacts.
 
-The read-only [DataModelConsole production dashboard](https://d2itskdqq39tx1.cloudfront.net/)
-brings AutoE2E datasets, model results and pipeline state into one workspace. Use it to:
+![Closed-loop score differences](media/scores.png)
 
-- inspect published dataset versions, shards, samples and geographic coverage;
-- play synchronized seven-camera scenes with ego-state and map context;
-- compare ground-truth and model-predicted trajectories in camera and bird's-eye views;
-- explore reasoning labels, MLflow models and Flyte executions.
+| 6,818 drives | v1 | PDM-Closed | Plan-R1 (refined) |
+|---|---|---|---|
+| Score | **93.4** | 91.4 | 93.0 |
+| Drives with a contact by our fault | **93** | 143 | 137 |
+| of these with a person or cyclist | **17** | 29 | 33 |
+| Off the road | **39** | 94 | 86 |
+| Progress | 92.3 % | 91.9 % | **94.1 %** |
+| Uncomfortable drives | 504 | 391 | **112** |
 
-## Free and fully open-source End-to-End AI model
-**AutoE2E is an open-source End-to-End AI model** which enables autonomous driving across highways, arterial roads and city streets using cameras-only, and without reliance on HD-maps. 
+v1 is better than PDM-Closed. The lead over [Plan-R1](https://github.com/XiaolongTang23/Plan-R1) is too small to call.
 
-AutoE2E outputs can be fused with Physics-based sensors such as LIDAR/RADAR to power **fully driverless Robotaxi applications**, and the basline camera-only model can be used to enable **L2++ automotive ADAS** applications for point-to-point hands-free navigation.
+## What does not work yet
 
-To learn more about how to participate in this project, please read the [onboarding guide](/ONBOARDING.md)
+- Comfort is worse than both.
+- It rarely changes lanes and cannot nudge around things.
+- It needs HD map lanes.
+- Simulation with perfect boxes only. Not tested with real detections or on a car, so do not use it on one.
 
-## Getting started
+One of the drives that fail. A car comes in from the side and they touch:
 
-Requires **Python 3.12** (the pinned PyTorch build has no wheels for 3.13+).
+![A drive that fails](media/turn_fails.gif)
 
-### Using `make` tool ###
-<details open>
-  <summary>Toggle view</summary>
+## Run a scene
 
-1. **Clone and install dependencies**
-
-   ```bash
-   git clone https://github.com/autowarefoundation/auto_e2e.git
-   cd auto_e2e
-   make setup                      # CPU torch wheels
-   make setup TORCH_CHANNEL=cu118  # or a CUDA build (cu121, ... work too)
-   ```
-
-2. **Verify the install** (optional)
-
-   ```bash
-   make test
-   ```
-</details>
-
-### Using plain pip ###
-<details open>
-  <summary>Toggle view</summary>
-
-**Clone and install dependencies**
+You need the [nuPlan devkit](https://github.com/motional/nuplan-devkit) with its maps and data, and [tuplan_garage](https://github.com/autonomousvision/tuplan_garage), in one Python 3.9 environment. Tested with torch 1.13 on the CPU.
 
 ```bash
-git clone https://github.com/autowarefoundation/auto_e2e.git
-cd auto_e2e
-pip install -r requirements.txt                      # CPU torch wheels
-pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu118  # or a CUDA build (cu121, ... work too)
+export NUPLAN_DEVKIT_ROOT=/path/to/nuplan-devkit
+export NUPLAN_MAPS_ROOT=/path/to/nuplan-maps-v1.0
+export DB=/path/to/the/log.db
+./run_scene.sh SCENE_TOKEN reactive      # or nonreactive
 ```
 
-Without a `make` tool, you unfortunately cannot verify the install 
-using a `test` from the Makefile. It is highly recommended to install 
-the tool through a [package manager](https://chocolatey.org/).
+## What is where
 
-</details>
+| folder | content |
+|---|---|
+| `planner/` | the planner: `own.py` is the main file, `net.py` the network, `layer*.py` the brake |
+| `weights/` | the three trained networks |
+| `training/` | the training script. The scripts that prepare the data are not here yet |
+| `third_party/plan_r1/` | feature code from Plan-R1, unchanged (only `torch_geometric/` in it is a small stand-in of mine) |
 
-### Documentation
+## Credits and licence
 
-Review our academic paper, access our knowledge base and read through our work on safety verification in our documentation pages, alongside more information about the AutoE2E model at [https://autowarefoundation.github.io/auto_e2e/](https://autowarefoundation.github.io/auto_e2e/)
+The code is Apache 2.0, see `LICENSE`. It uses nuPlan devkit, tuplan_garage and Plan-R1, all Apache 2.0. The networks were trained on the [nuPlan dataset](https://www.nuscenes.org/nuplan). It has its own terms, so check them before you use the weights.
 
-### Next steps
-- Explore the [Model](./Model/) folder for the model components, training and inference.
-- Follow the [Trial Guide](./TRIAL.md) to run the inference test on AWS EC2.
-
-## Architecture at a glance
-
-<img src="./Media/auto_e2e_architecture.jpg" width="100%">
-
-AutoE2E takes **7 surround and telephoto cameras plus a rendered map tile**, along with
-egomotion and visual history, and predicts a **6.4s future driving trajectory**
-(acceleration and curvature at 10Hz). See the [Model architecture guide](./Model/) for the
-full inputs, outputs and forward signature.
-
-## Performance
-
-Up to **~76 FPS** (SwinV2-Tiny, feature-concat fusion, RTX 5080, batch 1). Full per-GPU
-inference benchmarks covering latency, jitter and VRAM across backbones, fusion modes and
-batch sizes live in [BENCHMARKS.md](./Model/speed_benchmark/BENCHMARKS.md). Run the
-[benchmarking script](./Model/speed_benchmark) to add results for your own GPU.
+This repo started as a fork of Autoware's [auto_e2e](https://github.com/autowarefoundation/auto_e2e). That older content is in the branch `before-v1`.
