@@ -2,24 +2,27 @@
 
 A planner for self-driving that works on perception boxes. It gets the tracked objects, the HD map lanes, the route and the traffic lights, and decides where to drive and how fast. No cameras.
 
-![Our car waits at a turn while people cross](media/turn_waits_for_people.gif)
+<img src="media/turn_waits_for_people.gif" width="340" alt="Our car waits at a turn while people cross">
 
 Black is our car, green is its plan. Red is the person who ruled out going faster.
 
-## How it works
+## Architecture
 
-1. A small network (4.5 M parameters, three trainings used together) predicts where the others may go and which lane we should take.
-2. The planner builds a few paths with five speeds each and simulates every one for 4 s.
-3. It picks one in a fixed order: people first, then other objects, then the road, then progress and comfort.
-4. A separate brake for people stays on top of everything.
+![Architecture of the planner](media/architecture.png)
 
-The path and simulation part is built on [PDM-Closed](https://github.com/autonomousvision/tuplan_garage).
+- **Scene Encoder:** agents, our car and the map become tokens, and a Transformer lets them look at each other.
+- **Prediction Decoder:** six possible futures for every agent, plus its intent, such as braking or cutting in.
+- **Path Decoder:** scores the lanes on our route. Staying in the lane and changing it each have their own expert, an idea from [NaviDrive](https://arxiv.org/abs/2612.07032).
+- **Speed Decoder:** gets the best path and the agent intents, and says how far we should drive along it.
+- **Planner:** tries every path with five speeds in a short simulation and picks one in a fixed order: people, then road and direction, then other objects, then progress and comfort. A separate safety brake runs on top.
+
+The simulation and the speed proposals come from [PDM-Closed](https://github.com/autonomousvision/tuplan_garage).
 
 ## Results
 
 nuPlan closed loop, 3,409 scenes from Boston, Singapore and Las Vegas. The version was frozen before these scenes were used. Each scene runs twice: with recorded traffic and with traffic that reacts.
 
-![Closed-loop score differences](media/scores.png)
+<img src="media/scores.png" width="640" alt="Closed-loop score differences">
 
 | 6,818 drives | v1 | PDM-Closed | Plan-R1 (refined) |
 |---|---|---|---|
@@ -41,7 +44,7 @@ v1 is better than PDM-Closed. The lead over [Plan-R1](https://github.com/Xiaolon
 
 One of the drives that fail. A car comes in from the side and they touch:
 
-![A drive that fails](media/turn_fails.gif)
+<img src="media/turn_fails.gif" width="340" alt="A drive that fails">
 
 ## Run a scene
 
