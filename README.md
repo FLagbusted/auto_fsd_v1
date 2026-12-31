@@ -65,6 +65,6 @@ export DB=/path/to/the/log.db
 
 ## Credits and licence
 
-The code is Apache 2.0, see `LICENSE`. It uses nuPlan devkit, tuplan_garage and Plan-R1, all Apache 2.0. The networks were trained on the [nuPlan dataset](https://www.nuscenes.org/nuplan). It has its own terms, so check them before you use the weights.
+The code is Apache 2.0, see `LICENSE`. It uses nuPlan devkit, tuplan_garage and Plan-R1, all Apache 2.0. The networks were trained on the [nuPlan dataset](https://www.nuscenes.org/nuplan). Following nuPlan, the files in `weights/` are CC BY-NC-SA 4.0: no commercial use.
 
 This repo started as a fork of Autoware's [auto_e2e](https://github.com/autowarefoundation/auto_e2e). That older content is in the branch `before-v1`.
