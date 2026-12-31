@@ -4,7 +4,7 @@ A planner for self-driving that works on perception boxes. It gets the tracked o
 
 <img src="media/turn_waits_for_people.gif" width="340" alt="Our car waits at a turn while people cross">
 
-Black is our car, green is its plan. Red is the person who ruled out going faster.
+Black is our car, green is its plan. Red is the person it waits for.
 
 ## Architecture
 
@@ -26,14 +26,14 @@ nuPlan closed loop, 3,409 scenes from Boston, Singapore and Las Vegas. The versi
 
 | 6,818 drives | v1 | PDM-Closed | Plan-R1 (refined) |
 |---|---|---|---|
-| Score | **93.4** | 91.4 | 93.0 |
-| Drives with a contact by our fault | **93** | 143 | 137 |
-| of these with a person or cyclist | **17** | 29 | 33 |
-| Off the road | **39** | 94 | 86 |
-| Progress | 92.3 % | 91.9 % | **94.1 %** |
-| Uncomfortable drives | 504 | 391 | **112** |
+| Score | 93.4 | 91.4 | 93.0 |
+| Drives with a contact by our fault | 93 | 143 | 137 |
+| of these with a person or cyclist | 17 | 29 | 33 |
+| Off the road | 39 | 94 | 86 |
+| Progress | 92.3 % | 91.9 % | 94.1 % |
+| Uncomfortable drives | 504 | 391 | 112 |
 
-v1 is better than PDM-Closed. The lead over [Plan-R1](https://github.com/XiaolongTang23/Plan-R1) is too small to call.
+The difference to PDM-Closed is clear. The difference to [Plan-R1](https://github.com/XiaolongTang23/Plan-R1) is within the uncertainty.
 
 ## What does not work yet
 
@@ -64,7 +64,7 @@ export DB=/path/to/the/log.db
 | `planner/` | the planner: `own.py` is the main file, `net.py` the network, `layer*.py` the brake |
 | `weights/` | the three trained networks |
 | `training/` | the training script. The scripts that prepare the data are not here yet |
-| `third_party/plan_r1/` | feature code from Plan-R1, unchanged (only `torch_geometric/` in it is a small stand-in of mine) |
+| `third_party/plan_r1/` | feature code from Plan-R1, unchanged (only `torch_geometric/` in it is a small stand-in of ours) |
 
 ## Credits and licence
 
