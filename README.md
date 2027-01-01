@@ -20,6 +20,8 @@ The simulation and the speed proposals come from [PDM-Closed](https://github.com
 
 ## Results
 
+First values, still being updated. They are on our own choice of scenes, so they can't be compared with the ones in papers. Values on the public test sets (Val14, Test14-hard) are not there yet.
+
 nuPlan closed loop, 3,409 scenes from Boston, Singapore and Las Vegas. The version was frozen before these scenes were used. Each scene runs twice: with recorded traffic and with traffic that reacts.
 
 <img src="media/scores.png" width="640" alt="Closed-loop score differences">
