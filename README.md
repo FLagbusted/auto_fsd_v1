@@ -35,6 +35,8 @@ nuPlan closed loop, 3,409 scenes from Boston, Singapore and Las Vegas. The versi
 
 The difference to PDM-Closed is clear. The difference to [Plan-R1](https://github.com/XiaolongTang23/Plan-R1) is within the uncertainty.
 
+Both were run as released, without changes. "Refined" is the Plan-R1 version with a rule-based step after the network.
+
 ## What does not work yet
 
 - Comfort is worse than both.
