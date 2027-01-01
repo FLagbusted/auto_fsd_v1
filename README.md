@@ -27,7 +27,7 @@ nuPlan closed loop, 3,409 scenes from Boston, Singapore and Las Vegas. The versi
 | 6,818 drives | v1 | PDM-Closed | Plan-R1 (refined) |
 |---|---|---|---|
 | Score | 93.4 | 91.4 | 93.0 |
-| Score on Test14-hard (part) | updating | updating | updating |
+| Score on Test14-hard (189 of 272 scenes) | 79.7 | 67.4 | 78.1 |
 | Drives with a contact by our fault | 93 | 143 | 137 |
 | of these with a person or cyclist | 17 | 29 | 33 |
 | Off the road | 39 | 94 | 86 |
