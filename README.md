@@ -20,8 +20,6 @@ The simulation and the speed proposals come from [PDM-Closed](https://github.com
 
 ## Results
 
-First values, still being updated. They are on our own choice of scenes, so they can't be compared with the ones in papers. Values on the public test sets (Val14, Test14-hard) are not there yet.
-
 nuPlan closed loop, 3,409 scenes from Boston, Singapore and Las Vegas. The version was frozen before these scenes were used. Each scene runs twice: with recorded traffic and with traffic that reacts.
 
 <img src="media/scores.png" width="640" alt="Closed-loop score differences">
@@ -29,6 +27,7 @@ nuPlan closed loop, 3,409 scenes from Boston, Singapore and Las Vegas. The versi
 | 6,818 drives | v1 | PDM-Closed | Plan-R1 (refined) |
 |---|---|---|---|
 | Score | 93.4 | 91.4 | 93.0 |
+| Score on Test14-hard (part) | updating | updating | updating |
 | Drives with a contact by our fault | 93 | 143 | 137 |
 | of these with a person or cyclist | 17 | 29 | 33 |
 | Off the road | 39 | 94 | 86 |
